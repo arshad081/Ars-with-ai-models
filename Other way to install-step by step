@@ -1,0 +1,315 @@
+# Goose + Ollama on Windows
+
+Run the open-source Goose AI agent with Ollama on a Windows laptop using a local model.
+
+This repo gives you a simple, documented setup for:
+
+- installing Ollama on Windows
+- downloading a local model
+- installing Goose
+- connecting Goose to Ollama
+- checking that your local setup works
+- troubleshooting common Windows issues
+
+## Who this is for
+
+This repo is for Windows users who want to run Goose with a local LLM through Ollama instead of using a hosted provider.
+
+## What you’ll need
+
+Recommended minimums:
+
+- Windows 10 or Windows 11
+- PowerShell
+- internet access for first-time downloads
+- 16 GB RAM preferred
+- 20 GB or more free disk space
+- admin access for software installation if required
+
+A CPU-only setup can work, but it may be slow. If your laptop has limited RAM, start with a smaller model.
+
+## Repo structure
+
+```text
+.
+├─ README.md
+├─ .gitignore
+├─ .env.example
+├─ docs/
+│  ├─ install-windows.md
+│  ├─ ollama-setup.md
+│  ├─ goose-setup.md
+│  └─ troubleshooting.md
+└─ scripts/
+   ├─ check-env.ps1
+   ├─ start-ollama.ps1
+   └─ start-goose.ps1
+Quick start
+Install Ollama on Windows.
+Verify Ollama is available in PowerShell.
+Pull a model with Ollama.
+Install Goose.
+Configure Goose to use Ollama at http://localhost:11434.
+Launch Goose and test a prompt.
+1) Install OllamaInstall Ollama for Windows from the official Ollama website.After installation, open PowerShell and run:ollama --version
+Then confirm the local API responds:Invoke-WebRequest -Uri "http://localhost:11434/api/tags" -UseBasicParsing
+If Ollama is running, you should get a response from the local endpoint.2) Pull a modelStart with one of these:
+llama3.1:8b for a balanced local model
+qwen2.5:7b for a smaller alternative
+Pull a model:ollama pull llama3.1:8b
+Test it:ollama run llama3.1:8b
+If your laptop struggles, try a smaller model instead.3) Install GooseInstall Goose using the current method documented by the official Goose project.After installation, verify Goose is available from PowerShell if the installer adds it to your path:goose --help
+If Goose is installed as a desktop app rather than a CLI-first tool, launch it from Windows and continue with the provider configuration below.4) Configure Goose to use OllamaIn Goose, set the model provider to Ollama.Use these values:
+Provider: ollama
+Host / Base URL: http://localhost:11434
+Model: llama3.1:8b
+If you pulled a different model, use that exact model name in Goose.5) Test the setupBefore opening Goose, confirm Ollama is reachable:Invoke-WebRequest -Uri "http://localhost:11434/api/tags" -UseBasicParsing
+Then launch Goose and try a simple prompt such as:Write a short summary of what this Windows laptop setup does.
+If Goose responds using the local model, your setup is working.Optional helper scriptsThis repo includes PowerShell scripts you can copy into a local project folder.scripts/check-env.ps1Checks whether:
+Ollama is installed
+Goose is installed
+the Ollama local API responds on port 11434
+scripts/start-ollama.ps1Checks whether the Ollama API is reachable. If not, it prompts you to start Ollama.scripts/start-goose.ps1Checks Ollama first, then tries to launch Goose.Files to createREADME.mdUse the contents of this main file..gitignore.env
+*.log
+node_modules/
+dist/
+coverage/
+.vscode/
+.DS_Store
+Thumbs.db
+.env.exampleOLLAMA_HOST=http://localhost:11434
+OLLAMA_MODEL=llama3.1:8b
+docs/install-windows.md# Install on Windows
+
+## Prerequisites
+
+Make sure you have:
+
+- Windows 10 or 11
+- PowerShell
+- enough free disk space for models
+- enough RAM for your chosen model
+
+## Install Ollama
+
+1. Download and install Ollama for Windows from the official site.
+2. Open PowerShell.
+3. Verify installation:
+
+   ```powershell
+   ollama --version
+
+
+Confirm the local API is available:
+Invoke-WebRequest -Uri "http://localhost:11434/api/tags" -UseBasicParsing
+
+
+Install Goose
+
+Download or install Goose using the current method in the official project docs.
+
+
+If Goose provides a Windows desktop app, install and open it.
+
+
+If Goose provides a CLI, verify it:
+goose --help
+
+
+Next stepContinue to:
+docs/ollama-setup.md
+docs/goose-setup.md
+
+---
+
+## `docs/ollama-setup.md`
+
+```markdown
+# Ollama setup
+
+## Pull a model
+
+Choose a starting model:
+
+- `llama3.1:8b`
+- `qwen2.5:7b`
+
+Pull the model:
+
+```powershell
+ollama pull llama3.1:8b
+Test the modelRun:ollama run llama3.1:8b
+Ask a short question to confirm it works.List installed modelsollama list
+Notes
+Larger models need more RAM and storage.
+CPU-only systems can work but may be slow.
+Use the exact model name when configuring Goose.
+
+---
+
+## `docs/goose-setup.md`
+
+```markdown
+# Goose setup
+
+## Goal
+
+Configure Goose to use your local Ollama server.
+
+## Provider settings
+
+Set these values in Goose:
+
+- Provider: `ollama`
+- Base URL or Host: `http://localhost:11434`
+- Model: `llama3.1:8b`
+
+If you installed a different model through Ollama, enter that exact name.
+
+## Test connection
+
+Before launching Goose, confirm the Ollama endpoint works:
+
+```powershell
+Invoke-WebRequest -Uri "http://localhost:11434/api/tags" -UseBasicParsing
+First test promptTry:Explain whether my local Ollama connection is working and keep it brief.
+Common mistakeThe most common issue is a model name mismatch. If you pulled qwen2.5:7b but configured Goose for llama3.1:8b, Goose won’t use the model you expect.
+---
+
+## `docs/troubleshooting.md`
+
+```markdown
+# Troubleshooting
+
+## Goose can’t connect to Ollama
+
+Check whether Ollama is running:
+
+```powershell
+Invoke-WebRequest -Uri "http://localhost:11434/api/tags" -UseBasicParsing
+If this fails:
+start or restart Ollama
+check local firewall settings
+confirm Goose is using http://localhost:11434
+Model not foundList models:ollama list
+Make sure the model name in Goose exactly matches the name returned by Ollama.Ollama command not recognisedIf PowerShell says ollama is not recognised:
+restart PowerShell
+confirm Ollama installed correctly
+check whether Ollama was added to your system path
+Goose command not recognisedIf PowerShell says goose is not recognised:
+Goose may be installed as a desktop app only
+restart PowerShell after installation
+check the official Goose install documentation for the latest Windows method
+Performance is too slowTry:
+using a smaller model
+closing other memory-heavy apps
+using a machine with more RAM
+checking whether your laptop supports GPU acceleration for your chosen setup
+Port 11434 not respondingCheck whether another local service is interfering, and confirm Ollama is listening on its default local endpoint.
+---
+
+## `scripts/check-env.ps1`
+
+```powershell
+Write-Host ""
+Write-Host "Checking local environment..." -ForegroundColor Cyan
+Write-Host ""
+
+Write-Host "Checking Ollama..." -ForegroundColor Yellow
+$ollama = Get-Command ollama -ErrorAction SilentlyContinue
+if ($ollama) {
+    Write-Host "Ollama found at: $$($$ollama.Source)" -ForegroundColor Green
+} else {
+    Write-Host "Ollama not found in PATH" -ForegroundColor Red
+}
+
+Write-Host ""
+Write-Host "Checking Goose..." -ForegroundColor Yellow
+$goose = Get-Command goose -ErrorAction SilentlyContinue
+if ($goose) {
+    Write-Host "Goose found at: $$($$goose.Source)" -ForegroundColor Green
+} else {
+    Write-Host "Goose not found in PATH" -ForegroundColor Yellow
+    Write-Host "This may be fine if Goose is installed as a desktop app." -ForegroundColor Yellow
+}
+
+Write-Host ""
+Write-Host "Checking Ollama endpoint..." -ForegroundColor Yellow
+try {
+    $response = Invoke-WebRequest -Uri "http://localhost:11434/api/tags" -UseBasicParsing -TimeoutSec 5
+    Write-Host "Ollama endpoint reachable. Status: $$($$response.StatusCode)" -ForegroundColor Green
+} catch {
+    Write-Host "Ollama endpoint is not reachable at http://localhost:11434" -ForegroundColor Red
+}
+
+Write-Host ""
+Write-Host "Done." -ForegroundColor Cyan
+scripts/start-ollama.ps1Write-Host "Checking whether Ollama is already running..." -ForegroundColor Cyan
+
+try {
+    $response = Invoke-WebRequest -Uri "http://localhost:11434/api/tags" -UseBasicParsing -TimeoutSec 3
+    Write-Host "Ollama is already running." -ForegroundColor Green
+    exit 0
+} catch {
+    Write-Host "Ollama does not appear to be reachable." -ForegroundColor Yellow
+}
+
+$ollama = Get-Command ollama -ErrorAction SilentlyContinue
+if (-not $ollama) {
+    Write-Host "Ollama is not installed or not in PATH." -ForegroundColor Red
+    exit 1
+}
+
+Write-Host "If Ollama did not auto-start, launch it from the Start menu or reinstall it." -ForegroundColor Yellow
+Write-Host "After starting Ollama, run this script again." -ForegroundColor Yellow
+scripts/start-goose.ps1Write-Host "Checking Ollama before launching Goose..." -ForegroundColor Cyan
+
+try {
+    $response = Invoke-WebRequest -Uri "http://localhost:11434/api/tags" -UseBasicParsing -TimeoutSec 5
+    Write-Host "Ollama is reachable." -ForegroundColor Green
+} catch {
+    Write-Host "Ollama is not reachable at http://localhost:11434" -ForegroundColor Red
+    Write-Host "Start Ollama first, then run this script again." -ForegroundColor Yellow
+    exit 1
+}
+
+$goose = Get-Command goose -ErrorAction SilentlyContinue
+if ($goose) {
+    Write-Host "Launching Goose CLI..." -ForegroundColor Green
+    goose
+    exit 0
+}
+
+Write-Host "Goose CLI was not found in PATH." -ForegroundColor Yellow
+Write-Host "If Goose is installed as a desktop app, launch it from the Start menu." -ForegroundColor Yellow
+Suggested GitHub setup stepsCreate a new repo and add these files:mkdir goose-ollama-windows
+cd goose-ollama-windows
+mkdir docs
+mkdir scripts
+ni README.md
+ni .gitignore
+ni .env.example
+ni docs\install-windows.md
+ni docs\ollama-setup.md
+ni docs\goose-setup.md
+ni docs\troubleshooting.md
+ni scripts\check-env.ps1
+ni scripts\start-ollama.ps1
+ni scripts\start-goose.ps1
+git init
+git add .
+git commit -m "Initial Windows Goose + Ollama setup"
+Then push to GitHub:git branch -M main
+git remote add origin https://github.com/YOUR-USERNAME/goose-ollama-windows.git
+git push -u origin main
+Notes
+Goose installation and UI steps may change between releases.
+Check official Goose documentation for the latest Windows install method.
+Check official Ollama documentation for current supported Windows behaviour.
+Use exact model names when connecting Goose to Ollama.
+Next improvementsYou can expand this repo later with:
+screenshots
+a Windows setup checklist
+support for multiple models
+GPU-specific notes
+a script that writes a config template for Goose if the config format is stable
