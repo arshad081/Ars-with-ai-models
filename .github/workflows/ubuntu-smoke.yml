@@ -1,0 +1,43 @@
+name: Ubuntu install and inference
+
+on:
+  push:
+    paths:
+      - 'scripts/*-ubuntu.sh'
+      - '.github/workflows/ubuntu-smoke.yml'
+  pull_request:
+    paths:
+      - 'scripts/*-ubuntu.sh'
+      - '.github/workflows/ubuntu-smoke.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ubuntu-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      MODEL: 'qwen3:4b'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install system prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl ca-certificates tar bzip2 zstd
+      - name: Run Ubuntu setup script
+        run: bash scripts/setup-ubuntu.sh "$MODEL"
+      - name: Run Ubuntu launcher and check local inference
+        run: |
+          set -o pipefail
+          timeout 8m bash scripts/start-ubuntu.sh "$MODEL" --smoke-test | tee "$RUNNER_TEMP/goose-smoke.txt"
+          if ! grep -Eq '^[[:space:]]*42[[:space:]]*$' "$RUNNER_TEMP/goose-smoke.txt"; then
+            echo '::error::Expected the local model to return 42 on its own line.'
+            exit 1
+          fi
+      - name: Print Ollama service diagnostics on failure
+        if: failure()
+        run: sudo journalctl -u ollama.service -n 80 --no-pager || true

@@ -88,7 +88,7 @@ GOOSE_PROVIDER=ollama GOOSE_MODEL=qwen3:8b GOOSE_MODE=approve goose session
 
 ## GitHub and checks
 
-This repository contains no model weights, API credentials, or machine-specific goose configuration. GitHub Actions checks Bash and PowerShell syntax only; it does not install goose or download model weights. The installers track upstream releases rather than pinning versions; review official installers before using them on managed devices.
+This repository contains no model weights, API credentials, or machine-specific goose configuration. GitHub Actions checks Bash and PowerShell syntax separately. The **Ubuntu install and inference** workflow runs the Ubuntu setup script on a fresh Ubuntu 24.04 runner, downloads `qwen3:4b`, and uses the launcher in noninteractive smoke-test mode to check one local model response. It does not test the interactive UI or tool calling. The installers track upstream releases rather than pinning versions; review official installers before using them on managed devices.
 
 To publish an existing local copy, [create an empty GitHub repository](https://github.com/new) under your chosen account or organization. Do not initialize it with a README. From this folder, run:
 
